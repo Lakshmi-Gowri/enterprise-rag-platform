@@ -1,4 +1,4 @@
-# Enterprise RAG Platform
+# Production-grade Local Enterprise RAG Platform
 
 > **Fully local · Production-grade · Zero paid APIs**
 > Built to the standard of a 4+ year Production AI Engineer.
