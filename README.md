@@ -9,6 +9,15 @@ models, and a production-grade stack built with FastAPI, React, LangGraph,
 Qdrant, Redis, PostgreSQL, and full observability.
 
 ---
+## Output Visuals
+
+<img width="1020" height="651" alt="image" src="https://github.com/user-attachments/assets/e2f57218-617d-4e4d-b86d-363c51ce62a2" />
+
+<img width="1014" height="644" alt="image" src="https://github.com/user-attachments/assets/7114630c-9f0e-4e14-919d-0376405e0195" />
+
+<img width="1013" height="644" alt="image" src="https://github.com/user-attachments/assets/c168f1fe-2125-4743-8549-c4818264b768" />
+
+<img width="1012" height="645" alt="image" src="https://github.com/user-attachments/assets/a0fa08a4-f5c6-42cc-84f2-e08f56f460e2" />
 
 ## Architecture
 
