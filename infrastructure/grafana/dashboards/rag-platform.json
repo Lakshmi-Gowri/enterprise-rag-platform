@@ -1,0 +1,89 @@
+{
+  "title": "Enterprise RAG Platform",
+  "uid": "rag-platform-overview",
+  "tags": ["rag", "llm", "production"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Total Queries",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "targets": [{"expr": "sum(rag_query_total)", "legendFormat": "Total"}],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value"}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Cache Hit Rate",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "targets": [{
+        "expr": "rate(cache_hits_total[5m]) / (rate(cache_hits_total[5m]) + rate(cache_misses_total[5m])) * 100",
+        "legendFormat": "Cache Hit %"
+      }],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "unit": "percent"}
+    },
+    {
+      "id": 3, "type": "stat", "title": "P95 Query Latency",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "targets": [{
+        "expr": "histogram_quantile(0.95, rate(rag_query_latency_seconds_bucket[5m]))",
+        "legendFormat": "p95"
+      }],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "unit": "s"}
+    },
+    {
+      "id": 4, "type": "stat", "title": "Active Queries",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "targets": [{"expr": "rag_active_queries", "legendFormat": "Active"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Query Rate",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [{
+        "expr": "rate(rag_query_total[1m])",
+        "legendFormat": "{{query_type}} {{status}}"
+      }],
+      "options": {"legend": {"displayMode": "table"}}
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "LLM Latency (p50/p95/p99)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(llm_inference_latency_seconds_bucket[5m]))", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.95, rate(llm_inference_latency_seconds_bucket[5m]))", "legendFormat": "p95"},
+        {"expr": "histogram_quantile(0.99, rate(llm_inference_latency_seconds_bucket[5m]))", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Token Usage",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {"expr": "rate(llm_tokens_total{direction='input'}[1m])", "legendFormat": "Input tokens/s"},
+        {"expr": "rate(llm_tokens_total{direction='output'}[1m])", "legendFormat": "Output tokens/s"}
+      ]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Evaluation Scores",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {"expr": "histogram_quantile(0.5, rate(eval_faithfulness_score_bucket[5m]))", "legendFormat": "Faithfulness p50"},
+        {"expr": "histogram_quantile(0.5, rate(eval_retrieval_precision_score_bucket[5m]))", "legendFormat": "Precision p50"}
+      ]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Document Ingestion Rate",
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 20},
+      "targets": [
+        {"expr": "rate(documents_ingested_total{status='success'}[5m])", "legendFormat": "Success {{file_type}}"},
+        {"expr": "rate(documents_ingested_total{status='failed'}[5m])", "legendFormat": "Failed"}
+      ]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Retrieval Latency by Type",
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 20},
+      "targets": [{
+        "expr": "histogram_quantile(0.95, rate(rag_retrieval_latency_seconds_bucket[5m]))",
+        "legendFormat": "{{retrieval_type}} p95"
+      }]
+    }
+  ]
+}

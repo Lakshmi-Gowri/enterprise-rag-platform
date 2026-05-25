@@ -1,0 +1,39 @@
+groups:
+  - name: rag_alerts
+    rules:
+      - alert: HighQueryLatency
+        expr: histogram_quantile(0.95, rag_query_latency_seconds_bucket) > 30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High RAG query latency (p95 > 30s)"
+          description: "95th percentile query latency is {{ $value }}s"
+
+      - alert: HallucinationRateHigh
+        expr: |
+          sum(rate(eval_faithfulness_score_bucket{le="0.4"}[10m])) /
+          sum(rate(eval_faithfulness_score_count[10m])) > 0.2
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High hallucination rate detected"
+
+      - alert: LLMDown
+        expr: up{job="rag-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RAG backend is down"
+
+      - alert: LowCacheHitRate
+        expr: |
+          rate(cache_hits_total[10m]) /
+          (rate(cache_hits_total[10m]) + rate(cache_misses_total[10m])) < 0.1
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "Cache hit rate below 10%"

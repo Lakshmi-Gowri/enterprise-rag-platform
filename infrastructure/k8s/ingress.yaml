@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rag-ingress
+  namespace: rag-platform
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/proxy-body-size: "60m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "180"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"  # Uncomment for TLS
+spec:
+  ingressClassName: nginx
+  # tls:  # Uncomment for HTTPS
+  # - hosts:
+  #   - rag.yourdomain.com
+  #   secretName: rag-tls-secret
+  rules:
+    - host: rag.yourdomain.com  # Change to your domain
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: rag-backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rag-frontend
+                port:
+                  number: 80

@@ -1,0 +1,60 @@
+version: "3.9"
+
+# Production overrides – use with:
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  backend:
+    build:
+      target: production
+    restart: always
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 4
+      --proxy-headers
+      --forwarded-allow-ips "*"
+    environment:
+      DEBUG: "false"
+      LOG_FORMAT: "json"
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+  frontend:
+    build:
+      target: production
+    restart: always
+
+  celery-worker:
+    build:
+      target: production
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  # Remove volume mounts in production (use baked-in code)
+  celery-beat:
+    build:
+      target: production
+    restart: always
+
+  ollama:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+
+  nginx:
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro  # Place TLS certs here
